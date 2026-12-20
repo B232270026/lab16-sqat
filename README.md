@@ -305,3 +305,62 @@ BUG-01 болон BUG-02 нь насны ангиллын заагийн алд�
 харуулж байна.
 
 
+### 5.8. Алдаа засварласан commit-ууд
+
+| Алдаа | Commit | Засвар |
+|-------|--------|--------|
+| BUG-01 | 9e353f5 | fix: correct child age boundary |
+| BUG-02 | 72578c9 | fix: correct senior age boundary |
+| BUG-03 | 3ff0e37 | fix: apply correct weekend surcharge |
+
+Production кодын гурван алдааг тусдаа commit-оор
+засварласан бөгөөд тестийн хүлээгдэх үр дүнг
+өөрчлөөгүй.
+
+### 5.9. GREEN тестийн бодит үр дүн
+
+Алдааг засварласны дараа дараах командыг ажиллуулсан.
+
+```bash
+mvn -B clean verify
+```
+
+| Үзүүлэлт | RED | GREEN |
+|----------|-----|-------|
+| Нийт тест | 52 | 52 |
+| Passed | 42 | 52 |
+| Failures | 10 | 0 |
+| Errors | 0 | 0 |
+| Skipped | 0 | 0 |
+| Build status | BUILD FAILURE | BUILD SUCCESS |
+
+Нотолгоо:
+[mvn-verify-fixed.txt](results/mvn-verify-fixed.txt)
+
+### 5.10. JaCoCo кодын хамралт
+
+| Хамралтын төрөл | Missed | Covered | Coverage |
+|-----------------|--------|---------|----------|
+| Instruction | 0 | 63 | 100% |
+| Branch | 0 | 16 | 100% |
+| Line | 0 | 18 | 100% |
+| Complexity | 0 | 11 | 100% |
+| Method | 0 | 3 | 100% |
+
+Засварын дараа бүх тест амжилттай ажиллаж,
+кодын мөр болон салаалалтын хамралт 100% болсон.
+
+Checkstyle, JUnit, JaCoCo чанарын шалгууруудыг
+mvn -B clean verify командаар амжилттай давсан.
+
+### 5.11. Code review
+
+PR #1-ийн өөрчлөлтийг correctness, tests, readability,
+security, design, process гэсэн зургаан чиглэлээр
+хянасан.
+
+Review-ийн дэлгэрэнгүй:
+[review-checklist.md](review-checklist.md)
+
+
+
