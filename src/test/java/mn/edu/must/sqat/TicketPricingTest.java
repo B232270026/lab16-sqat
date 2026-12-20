@@ -1,3 +1,4 @@
+
 package mn.edu.must.sqat;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -6,17 +7,20 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 /**
- * ЭХЛЭЛИЙН тестүүд — ангиудын ДУНДААС авсан "аюулгүй" утгууд.
+ * TicketPricing функцийн спецификацид суурилсан тестүүд.
  *
- * <p>Эдгээр бүгд ногоон. Гэхдээ Лаб 9, 11-ийн сургамжийг сана:
- * хамралт өндөр, тест ногоон байлаа гээд код зөв гэсэн үг БИШ.
- * Таны ажил: спецификациас ЗААГ утгын тестүүд нэмж зөрүүг илрүүлэх.</p>
+ * <p>Эхлэлийн 8 тестийг хадгалж, test-design.md файлын
+ * T01-T44 төлөвлөгөөний дагуу EP болон BVA тестүүд нэмэв.</p>
  */
 class TicketPricingTest {
 
     private final TicketPricing tp = new TicketPricing();
+
+    // Эхлэлийн 8 тест
 
     @Test
     @DisplayName("basePrice: багачууд (3 нас) үнэгүй")
@@ -57,8 +61,7 @@ class TicketPricingTest {
     @Test
     @DisplayName("finalPrice: амралтын өдөр үнэ нэмэгддэг (СУЛ тест!)")
     void weekendCostsMore() {
-        // Лаб 11-ийн 'сул assert'-ын жишээ: чиглэлийг л шалгаж байна, ХЭМЖЭЭГ биш.
-        // Спецификаци яг хэд гэж хэлж байгааг тестээр шалгах нь ТАНЫ даалгавар.
+        // Чиглэлийг шалгана, нэмэгдлийн хэмжээг шалгахгүй.
         assertTrue(tp.finalPrice(30, true, 1) > tp.finalPrice(30, false, 1));
     }
 
@@ -67,4 +70,87 @@ class TicketPricingTest {
     void groupDiscountWeekday() {
         assertEquals(8500, tp.finalPrice(30, false, 10));
     }
+
+    // Шинэ EP болон BVA тестүүд
+
+    @ParameterizedTest(name = "{0}: basePrice({1}) = {2}")
+    @CsvSource({
+        "T03, 0, 0",
+        "T04, 1, 0",
+        "T05, 4, 0",
+        "T06, 5, 0",
+        "T07, 6, 5000",
+        "T08, 7, 5000",
+        "T09, 16, 5000",
+        "T10, 17, 5000",
+        "T11, 18, 10000",
+        "T12, 19, 10000",
+        "T13, 63, 10000",
+        "T14, 64, 10000",
+        "T15, 65, 4000",
+        "T16, 66, 4000",
+        "T17, 119, 4000",
+        "T18, 120, 4000"
+    })
+    void basePriceValidBoundaries(String id, int age, int expected) {
+        assertEquals(expected, tp.basePrice(age), id);
+    }
+
+    @ParameterizedTest(name = "{0}: basePrice({1}) throws exception")
+    @CsvSource({
+        "T01, -2",
+        "T02, -1",
+        "T19, 121",
+        "T20, 122"
+    })
+    void basePriceInvalidBoundaries(String id, int age) {
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> tp.basePrice(age),
+                id);
+    }
+
+    @ParameterizedTest(name = "{0}: finalPrice({1}, {2}, {3}) = {4}")
+    @CsvSource({
+        "T23, 30, false, 1, 10000",
+        "T24, 30, false, 2, 10000",
+        "T25, 30, false, 8, 10000",
+        "T26, 30, false, 9, 10000",
+        "T27, 30, false, 10, 8500",
+        "T28, 30, false, 11, 8500",
+        "T29, 30, true, 1, 12000",
+        "T30, 30, true, 9, 12000",
+        "T31, 30, true, 10, 10200",
+        "T32, 30, true, 11, 10200",
+        "T33, 3, false, 1, 0",
+        "T34, 3, true, 10, 0",
+        "T35, 12, false, 1, 5000",
+        "T36, 12, true, 1, 6000",
+        "T37, 12, false, 10, 4250",
+        "T38, 12, true, 10, 5100",
+        "T39, 70, false, 1, 4000",
+        "T40, 70, true, 1, 4800",
+        "T41, 70, false, 10, 3400",
+        "T42, 70, true, 10, 4080"
+    })
+    void finalPriceValidCases(
+            String id, int age, boolean weekend, int groupSize, int expected) {
+        assertEquals(expected, tp.finalPrice(age, weekend, groupSize), id);
+    }
+
+    @ParameterizedTest(name = "{0}: finalPrice({1}, {2}, {3}) throws exception")
+    @CsvSource({
+        "T21, 30, false, -1",
+        "T22, 30, false, 0",
+        "T43, -1, false, 1",
+        "T44, 121, false, 1"
+    })
+    void finalPriceInvalidCases(
+            String id, int age, boolean weekend, int groupSize) {
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> tp.finalPrice(age, weekend, groupSize),
+                id);
+    }
 }
+
